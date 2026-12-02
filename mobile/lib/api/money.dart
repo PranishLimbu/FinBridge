@@ -1,5 +1,5 @@
 // Money helpers. Amounts are stored as whole paisa (1 rupee = 100 paisa) so no rounding errors
-// creep into balances. Ported from backend/src/utils/money.js.
+// creep into balances.
 
 int rupeesToPaisa(num rupees) => (rupees * 100).round();
 double paisaToRupees(num paisa) => paisa / 100;

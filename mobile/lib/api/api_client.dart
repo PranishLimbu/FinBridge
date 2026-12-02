@@ -16,7 +16,7 @@ import 'money.dart';
 const _maxDocBytes = 600 * 1024;
 
 /// An error from a FinBridge request: a broken business rule, a refused permission, or a
-/// network problem. [code] matches the codes the old Node API used, so screens are unchanged.
+/// network problem. [code] is a short name such as FORBIDDEN or NETWORK.
 class ApiException implements Exception {
   ApiException(this.code, this.message, {this.status, this.details});
 
@@ -50,9 +50,9 @@ class _Rules {
 
 /// FinBridge "API" running inside the app, straight on Firebase.
 ///
-/// Screens call `get('/path')` and `post('/path', body)` exactly as they did with the old Node
-/// server, and get the same JSON-shaped maps back. Each request is carried out here with
-/// Firebase Authentication and Cloud Firestore (transactions where money moves).
+/// Screens call `get('/path')` and `post('/path', body)` and get JSON-shaped maps back. Each
+/// request is carried out here with Firebase Authentication and Cloud Firestore (transactions
+/// where money moves).
 class ApiClient {
   ApiClient({FirebaseFirestore? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseFirestore.instance,
@@ -239,7 +239,7 @@ class ApiClient {
   static String _hex(int bytes) =>
       List.generate(bytes, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join().toUpperCase();
 
-  /// ISO-8601 UTC with milliseconds, the same format the Node API stored.
+  /// ISO-8601 UTC with milliseconds.
   static String _iso([DateTime? d]) =>
       DateTime.fromMillisecondsSinceEpoch((d ?? DateTime.now()).millisecondsSinceEpoch, isUtc: true)
           .toIso8601String();
@@ -659,7 +659,7 @@ class ApiClient {
   static final _nameRe = RegExp(r"^[\p{L} .'-]+$", unicode: true);
   static final _dateRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-  /// Same checks the Node API made with zod (backend/src/schemas.js).
+  /// Validates the new customer form.
   Map<String, dynamic> _validateOnboarding(Map<String, dynamic> b) {
     String str(String key, Map<String, dynamic> m) => '${m[key] ?? ''}'.trim();
     String name(String field, Map<String, dynamic> m, String key) {
