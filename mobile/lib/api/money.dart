@@ -8,7 +8,7 @@ double paisaToRupees(num paisa) => paisa / 100;
 bool hasTwoDecimals(num rupees) => ((rupees * 100) - (rupees * 100).round()).abs() < 1e-6;
 
 /// Nepali digit grouping: Rs. 1,00,000.00
-String formatNpr(int paisa) {
+String formatPaisa(int paisa) {
   final negative = paisa < 0;
   final abs = paisa.abs();
   final rupees = (abs ~/ 100).toString();
@@ -50,7 +50,7 @@ String _integerToWords(int n) {
   ].join(' ');
 }
 
-String amountInWords(int paisa) {
+String paisaInWords(int paisa) {
   final ps = paisa % 100;
   var words = '${_integerToWords(paisa ~/ 100)} Nepalese Rupees';
   if (ps > 0) words += ' and ${_twoDigits(ps)} Paisa';
