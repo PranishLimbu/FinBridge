@@ -533,7 +533,7 @@ abstract class AppLocalizations {
   /// No description provided for @findCustomerSub.
   ///
   /// In en, this message translates to:
-  /// **'Mobile, account or name'**
+  /// **'Name, mobile, account or ID'**
   String get findCustomerSub;
 
   /// No description provided for @todaysTransactions.
@@ -611,7 +611,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Mobile, account, citizenship no. or name'**
+  /// **'Name, part of a mobile / citizenship no., account no. or ID'**
   String get searchHint;
 
   /// No description provided for @searchPrompt.
@@ -2021,7 +2021,7 @@ abstract class AppLocalizations {
   /// No description provided for @documentsMissing.
   ///
   /// In en, this message translates to:
-  /// **'Capture both sides of the citizenship certificate and the customer’s photo'**
+  /// **'Add both sides of the citizenship certificate and the customer’s photo'**
   String get documentsMissing;
 
   /// No description provided for @mustAgree.
@@ -2371,6 +2371,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{percent}% of {limit} limit'**
   String limitUsedOf(String percent, String limit);
+
+  /// No description provided for @customerDetailsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer details'**
+  String get customerDetailsTitle;
+
+  /// No description provided for @viewDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View details'**
+  String get viewDetails;
+
+  /// No description provided for @personalInformation.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal information'**
+  String get personalInformation;
+
+  /// No description provided for @identity.
+  ///
+  /// In en, this message translates to:
+  /// **'Identity'**
+  String get identity;
+
+  /// No description provided for @middleName.
+  ///
+  /// In en, this message translates to:
+  /// **'Middle name'**
+  String get middleName;
+
+  /// No description provided for @mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobile;
+
+  /// No description provided for @pan.
+  ///
+  /// In en, this message translates to:
+  /// **'PAN'**
+  String get pan;
+
+  /// No description provided for @father.
+  ///
+  /// In en, this message translates to:
+  /// **'Father'**
+  String get father;
+
+  /// No description provided for @mother.
+  ///
+  /// In en, this message translates to:
+  /// **'Mother'**
+  String get mother;
+
+  /// No description provided for @grandfather.
+  ///
+  /// In en, this message translates to:
+  /// **'Grandfather'**
+  String get grandfather;
+
+  /// No description provided for @spouse.
+  ///
+  /// In en, this message translates to:
+  /// **'Spouse'**
+  String get spouse;
+
+  /// No description provided for @ward.
+  ///
+  /// In en, this message translates to:
+  /// **'Ward'**
+  String get ward;
+
+  /// No description provided for @wardNumber.
+  ///
+  /// In en, this message translates to:
+  /// **'Ward {number}'**
+  String wardNumber(String number);
+
+  /// No description provided for @tole.
+  ///
+  /// In en, this message translates to:
+  /// **'Tole'**
+  String get tole;
+
+  /// No description provided for @fullAddress.
+  ///
+  /// In en, this message translates to:
+  /// **'Full address'**
+  String get fullAddress;
+
+  /// No description provided for @accounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Accounts'**
+  String get accounts;
+
+  /// No description provided for @noAccounts.
+  ///
+  /// In en, this message translates to:
+  /// **'No accounts'**
+  String get noAccounts;
+
+  /// No description provided for @reviewApplication.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get reviewApplication;
+
+  /// No description provided for @reviewApplicationTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Review application'**
+  String get reviewApplicationTitle;
+
+  /// No description provided for @decision.
+  ///
+  /// In en, this message translates to:
+  /// **'Decision'**
+  String get decision;
+
+  /// No description provided for @reviewCheckFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the customer’s details and documents above, then approve or reject.'**
+  String get reviewCheckFirst;
+
+  /// No description provided for @reviewChecked.
+  ///
+  /// In en, this message translates to:
+  /// **'I have checked the customer’s details and documents'**
+  String get reviewChecked;
+
+  /// No description provided for @docNoFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Checked by the agent at onboarding. No scan uploaded yet.'**
+  String get docNoFile;
+
+  /// No description provided for @docMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Not provided'**
+  String get docMissing;
+
+  /// No description provided for @docLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn’t load this file'**
+  String get docLoadError;
+
+  /// No description provided for @errKycNotOpened.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the application and check the details and documents first'**
+  String get errKycNotOpened;
+
+  /// No description provided for @searchLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Search customer'**
+  String get searchLabel;
+
+  /// No description provided for @loadingCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading your customers…'**
+  String get loadingCustomers;
+
+  /// No description provided for @noOwnCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'You have not onboarded any customers yet. Type above to find an existing customer, or tap New customer.'**
+  String get noOwnCustomers;
+
+  /// No description provided for @yourCustomers.
+  ///
+  /// In en, this message translates to:
+  /// **'Your customers ({count})'**
+  String yourCustomers(int count);
+
+  /// No description provided for @customersFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} found'**
+  String customersFound(int count);
+
+  /// No description provided for @documentsHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a clear photo with the camera, or upload an image file (JPG, PNG or WebP). Images are shrunk automatically and saved securely for the bank supervisor to check.'**
+  String get documentsHelp;
+
+  /// No description provided for @takePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take photo'**
+  String get takePhoto;
+
+  /// No description provided for @retakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Retake'**
+  String get retakePhoto;
+
+  /// No description provided for @uploadFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Upload file'**
+  String get uploadFile;
+
+  /// No description provided for @notAddedYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Not added yet'**
+  String get notAddedYet;
+
+  /// No description provided for @removeFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove'**
+  String get removeFile;
+
+  /// No description provided for @imageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not get the image: {message}'**
+  String imageError(String message);
 }
 
 class _AppLocalizationsDelegate
