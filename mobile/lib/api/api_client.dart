@@ -729,7 +729,7 @@ class ApiClient {
       'amount': paisaToRupees(_int(t['amount'])),
       'fee': paisaToRupees(_int(t['fee'])),
       'total': paisaToRupees(_int(t['total'])),
-      'amountInWords': amountInWords(_int(t['amount'])),
+      'amountInWords': paisaInWords(_int(t['amount'])),
       'createdAt': t['createdAt'],
       'confirmedAt': t['confirmedAt'],
       'failureReason': t['failureReason'],
@@ -769,7 +769,7 @@ class ApiClient {
     final amount = rupeesToPaisa(rupees);
     if (amount < _Rules.minTransaction || amount > _Rules.maxTransaction) {
       throw ApiException('AMOUNT_OUT_OF_RANGE',
-          'Amount must be between ${formatNpr(_Rules.minTransaction)} and ${formatNpr(_Rules.maxTransaction)}',
+          'Amount must be between ${formatPaisa(_Rules.minTransaction)} and ${formatPaisa(_Rules.maxTransaction)}',
           status: 400);
     }
     final accountNo = '${b['accountNo'] ?? ''}';
@@ -851,7 +851,7 @@ class ApiClient {
       if (cash + input.amount > limit) {
         return (
           error: ApiException('FLOAT_LIMIT_EXCEEDED',
-              'This deposit would take your cash drawer above its ${formatNpr(limit)} limit. Request a float rebalance first.',
+              'This deposit would take your cash drawer above its ${formatPaisa(limit)} limit. Request a float rebalance first.',
               status: 409, details: {'cash': paisaToRupees(cash), 'limit': paisaToRupees(limit)}),
           id: null,
           txn: null,
@@ -890,7 +890,7 @@ class ApiClient {
     if (!outcome.replayed) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: ${formatNpr(_int(t['total']))} deposited to A/C ${_maskAccount(t['accountNo'] as String?)} '
+          'FinBridge: ${formatPaisa(_int(t['total']))} deposited to A/C ${_maskAccount(t['accountNo'] as String?)} '
           'via agent ${t['agentId']}. Ref ${t['reference']}.',
           {'transactionId': outcome.id, 'kind': 'deposit_receipt'});
     }
@@ -933,8 +933,8 @@ class ApiClient {
         return (
           error: ApiException(
               'INSUFFICIENT_FLOAT',
-              'Your cash drawer has ${formatNpr(cash)}. Paying ${formatNpr(input.amount)} would leave less than the '
-                  '${formatNpr(reserve)} minimum reserve.',
+              'Your cash drawer has ${formatPaisa(cash)}. Paying ${formatPaisa(input.amount)} would leave less than the '
+                  '${formatPaisa(reserve)} minimum reserve.',
               status: 409,
               details: {'cash': paisaToRupees(cash), 'minReserve': paisaToRupees(reserve)}),
           id: null,
@@ -966,7 +966,7 @@ class ApiClient {
     if (!outcome.replayed) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: your OTP to withdraw ${formatNpr(_int(t['amount']))} at agent ${t['agentId']} is $code. '
+          'FinBridge: your OTP to withdraw ${formatPaisa(_int(t['amount']))} at agent ${t['agentId']} is $code. '
           'Valid 5 minutes. Never share it with anyone except at the counter.',
           {'transactionId': outcome.id, 'kind': 'otp'});
     }
@@ -1084,8 +1084,8 @@ class ApiClient {
     if (!outcome.already) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: ${formatNpr(_int(t['amount']))} withdrawn from A/C ${_maskAccount(t['accountNo'] as String?)} '
-          'via agent ${t['agentId']} (fee ${formatNpr(_int(t['fee']))}). Ref ${t['reference']}.',
+          'FinBridge: ${formatPaisa(_int(t['amount']))} withdrawn from A/C ${_maskAccount(t['accountNo'] as String?)} '
+          'via agent ${t['agentId']} (fee ${formatPaisa(_int(t['fee']))}). Ref ${t['reference']}.',
           {'transactionId': txnId, 'kind': 'withdrawal_receipt'});
     }
     return _receipt((id: txnId, data: t));
@@ -1163,7 +1163,7 @@ class ApiClient {
     }
     await _sms(
         t['customerMobile'] as String?,
-        'FinBridge receipt: ${t['type']} ${formatNpr(_int(t['amount']))}, fee ${formatNpr(_int(t['fee']))}, '
+        'FinBridge receipt: ${t['type']} ${formatPaisa(_int(t['amount']))}, fee ${formatPaisa(_int(t['fee']))}, '
         'A/C ${_maskAccount(t['accountNo'] as String?)}. Ref ${t['reference']}.',
         {'transactionId': txnId, 'kind': 'receipt_resend'});
     await _audit('RECEIPT_RESENT', {'transactionId': txnId});
@@ -1308,7 +1308,7 @@ class ApiClient {
       ...report,
       'message': difference == 0
           ? 'Cash balanced. Report sent to your supervisor.'
-          : 'Difference of ${formatNpr(difference.abs())} (${difference > 0 ? 'over' : 'short'}). '
+          : 'Difference of ${formatPaisa(difference.abs())} (${difference > 0 ? 'over' : 'short'}). '
               'Report sent to your supervisor for review.',
     };
   }
