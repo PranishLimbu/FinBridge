@@ -100,6 +100,13 @@ class ApiClient {
       throw ApiException('TIMEOUT', 'No response. Check the journal before trying again.');
     } on FirebaseException catch (e) {
       throw _fromFirebase(e);
+    } catch (e) {
+      // On the web, Firestore errors inside a transaction arrive as a different error type,
+      // so match on the text. Without this the agent sees nothing when a write fails.
+      if (e.toString().contains('permission-denied')) {
+        throw ApiException('FORBIDDEN', 'You don’t have permission to do this.', status: 403);
+      }
+      throw ApiException('ERROR', 'Something went wrong. Please try again.');
     }
   }
 
