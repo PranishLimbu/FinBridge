@@ -36,7 +36,10 @@ class _CustomerSearchScreenState extends State<CustomerSearchScreen> {
   @override
   void initState() {
     super.initState();
-    _search();
+    // Wait for the first frame: _search reads the translations, which are not ready inside initState.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _search();
+    });
   }
 
   @override
