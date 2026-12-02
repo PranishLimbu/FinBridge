@@ -236,7 +236,10 @@ service cloud.firestore {
 
     // ---------------------------------------------------------------- reports and requests
     match /eodReports/{reportId} {
-      allow read: if signedIn() && (resource.data.agentId == me() || isSupervisor());
+      // `resource` is null while the report does not exist yet. Submitting the count first checks
+      // for an existing report, so an agent must be allowed to read their own (missing) report ID.
+      allow read: if signedIn() && (isSupervisor()
+        || (resource == null ? reportId.matches(me() + '_.*') : resource.data.agentId == me()));
       allow create: if isAgent() && incoming().agentId == me() && reportId.matches(me() + '_.*');
     }
 
