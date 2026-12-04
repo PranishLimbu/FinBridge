@@ -8,18 +8,17 @@
 //                                     publish the rules and reload only the master data
 //                                     (address lists, occupations, terminals); other data is untouched
 //
-// Uses serviceAccountKey.json (GOOGLE_APPLICATION_CREDENTIALS in .env). Before the first run,
-// enable Authentication -> Sign-in method -> Email/Password in the Firebase console.
+// Uses the service-account key named in backend/.env (GOOGLE_APPLICATION_CREDENTIALS). Before the
+// first run, enable Authentication -> Sign-in method -> Email/Password in the Firebase console.
+require('dotenv').config({ quiet: true });
 const fs = require('fs');
 const path = require('path');
-const config = require('../src/config');
-const { createFirestoreStore } = require('../src/db/firestoreStore');
-const { seed, seedTerminals } = require('../src/seed');
-const { importLocations } = require('../src/services/locationService');
-const { importOccupations } = require('../src/services/occupationService');
+const { initializeApp, cert, applicationDefault } = require('firebase-admin/app');
 const { getAuth } = require('firebase-admin/auth');
-const { getFirestore, FieldValue } = require('firebase-admin/firestore');
+const { getFirestore } = require('firebase-admin/firestore');
 const { getSecurityRules } = require('firebase-admin/security-rules');
+const { readLocations, readOccupations } = require('./reference-data');
+const { loadDemoData, loadTerminals } = require('./demo-data');
 
 const DEMO_PIN = '123456';
 const COLLECTIONS = [
@@ -27,7 +26,7 @@ const COLLECTIONS = [
   'eodReports', 'floatRequests', 'disputes', 'provinces', 'districts', 'localBodies', 'occupations', 'terminals',
 ];
 
-// Same address the app signs in with (lib/api/api_client.dart, _email).
+// Same address the app signs in with (mobile/lib/api/api_client.dart, _email).
 const emailFor = (agentId) => `${agentId.toLowerCase()}@finbridge.test`;
 
 async function deleteCollection(db, name) {
@@ -42,6 +41,24 @@ async function deleteCollection(db, name) {
   }
 }
 
+// Writes documents 50 at a time so a long list does not open too many requests at once.
+async function writeAll(db, collection, docs) {
+  for (let i = 0; i < docs.length; i += 50) {
+    await Promise.all(docs.slice(i, i + 50).map(({ id, ...doc }) => db.collection(collection).doc(id).set(doc)));
+  }
+}
+
+async function loadReferenceData(db) {
+  const { provinces, districts, localBodies } = readLocations();
+  await writeAll(db, 'provinces', provinces);
+  await writeAll(db, 'districts', districts);
+  await writeAll(db, 'localBodies', localBodies);
+  const occupations = readOccupations();
+  await writeAll(db, 'occupations', occupations);
+  const terminals = await loadTerminals(db);
+  return { districts: districts.length, localBodies: localBodies.length, occupations: occupations.length, terminals };
+}
+
 async function upsertLogin(auth, agentId, role, name) {
   const props = { email: emailFor(agentId), password: DEMO_PIN, displayName: name, disabled: false };
   try {
@@ -54,39 +71,37 @@ async function upsertLogin(auth, agentId, role, name) {
 }
 
 async function main() {
-  const reset = process.argv.includes('--reset');
-  const store = createFirestoreStore({
-    projectId: config.firebase.projectId,
-    credentialsPath: config.firebase.credentialsPath,
+  const keyFile = process.env.GOOGLE_APPLICATION_CREDENTIALS;
+  initializeApp({
+    credential: keyFile ? cert(JSON.parse(fs.readFileSync(keyFile, 'utf8'))) : applicationDefault(),
+    projectId: process.env.FIREBASE_PROJECT_ID,
   });
   const db = getFirestore();
+  db.settings({ ignoreUndefinedProperties: true });
 
-  const source = fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8');
-  await getSecurityRules().releaseFirestoreRulesetFromSource(source);
+  const rules = fs.readFileSync(path.join(__dirname, '..', 'firestore.rules'), 'utf8');
+  await getSecurityRules().releaseFirestoreRulesetFromSource(rules);
   console.log('Published firestore.rules.');
 
   if (process.argv.includes('--reference-only')) {
-    const places = await importLocations(store);
-    const jobs = await importOccupations(store);
-    const terminals = await seedTerminals(store);
-    console.log(`Loaded ${places.districts} districts, ${places.localBodies} municipalities, ${jobs} occupations`
-      + ` and ${terminals} terminals.`);
+    const r = await loadReferenceData(db);
+    console.log(`Loaded ${r.districts} districts, ${r.localBodies} municipalities, ${r.occupations} occupations`
+      + ` and ${r.terminals} terminals.`);
     return;
   }
 
-  if (reset) {
+  if (process.argv.includes('--reset')) {
     for (const name of COLLECTIONS) {
       const n = await deleteCollection(db, name);
       if (n) console.log(`Deleted ${n} documents from ${name}.`);
     }
   }
 
-  await seed(store);
+  await loadDemoData(db);
+  await loadReferenceData(db);
   const agents = await db.collection('agents').get();
   for (const doc of agents.docs) {
     const a = doc.data();
-    // PINs live in Firebase Authentication now; no PIN hash in Firestore.
-    if (a.pinHash) await doc.ref.update({ pinHash: FieldValue.delete() });
     await upsertLogin(getAuth(), doc.id, a.role, a.name);
   }
   console.log(`Logins ready for ${agents.docs.map((d) => d.id).join(', ')} (PIN ${DEMO_PIN} for the demo users).`);
