@@ -1,3 +1,7 @@
 node_modules/
 .env
 serviceAccountKey.json
+.idea/
+.ignore/
+*.log
+.kotlin/
