@@ -11,16 +11,16 @@ void main() {
   });
 
   test('amounts use Nepali digit grouping', () {
-    expect(formatNpr(0), 'Rs. 0.00');
-    expect(formatNpr(12345), 'Rs. 123.45');
-    expect(formatNpr(10000000), 'Rs. 1,00,000.00');
-    expect(formatNpr(1234567890), 'Rs. 1,23,45,678.90');
-    expect(formatNpr(-50000), '-Rs. 500.00');
+    expect(formatPaisa(0), 'Rs. 0.00');
+    expect(formatPaisa(12345), 'Rs. 123.45');
+    expect(formatPaisa(10000000), 'Rs. 1,00,000.00');
+    expect(formatPaisa(1234567890), 'Rs. 1,23,45,678.90');
+    expect(formatPaisa(-50000), '-Rs. 500.00');
   });
 
   test('amounts in words use lakh and crore', () {
-    expect(amountInWords(250000), 'Two Thousand Five Hundred Nepalese Rupees Only');
-    expect(amountInWords(15000050), 'One Lakh Fifty Thousand Nepalese Rupees and Fifty Paisa Only');
-    expect(amountInWords(1000000000), 'One Crore Nepalese Rupees Only');
+    expect(paisaInWords(250000), 'Two Thousand Five Hundred Nepalese Rupees Only');
+    expect(paisaInWords(15000050), 'One Lakh Fifty Thousand Nepalese Rupees and Fifty Paisa Only');
+    expect(paisaInWords(1000000000), 'One Crore Nepalese Rupees Only');
   });
 }

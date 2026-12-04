@@ -16,7 +16,7 @@ import 'money.dart';
 const _maxDocBytes = 600 * 1024;
 
 /// An error from a FinBridge request: a broken business rule, a refused permission, or a
-/// network problem. [code] matches the codes the old Node API used, so screens are unchanged.
+/// network problem. [code] is a short name such as FORBIDDEN or NETWORK.
 class ApiException implements Exception {
   ApiException(this.code, this.message, {this.status, this.details});
 
@@ -50,9 +50,9 @@ class _Rules {
 
 /// FinBridge "API" running inside the app, straight on Firebase.
 ///
-/// Screens call `get('/path')` and `post('/path', body)` exactly as they did with the old Node
-/// server, and get the same JSON-shaped maps back. Each request is carried out here with
-/// Firebase Authentication and Cloud Firestore (transactions where money moves).
+/// Screens call `get('/path')` and `post('/path', body)` and get JSON-shaped maps back. Each
+/// request is carried out here with Firebase Authentication and Cloud Firestore (transactions
+/// where money moves).
 class ApiClient {
   ApiClient({FirebaseFirestore? db, FirebaseAuth? auth})
       : _db = db ?? FirebaseFirestore.instance,
@@ -100,6 +100,13 @@ class ApiClient {
       throw ApiException('TIMEOUT', 'No response. Check the journal before trying again.');
     } on FirebaseException catch (e) {
       throw _fromFirebase(e);
+    } catch (e) {
+      // On the web, Firestore errors inside a transaction arrive as a different error type,
+      // so match on the text. Without this the agent sees nothing when a write fails.
+      if (e.toString().contains('permission-denied')) {
+        throw ApiException('FORBIDDEN', 'You don’t have permission to do this.', status: 403);
+      }
+      throw ApiException('ERROR', 'Something went wrong. Please try again.');
     }
   }
 
@@ -239,7 +246,7 @@ class ApiClient {
   static String _hex(int bytes) =>
       List.generate(bytes, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join().toUpperCase();
 
-  /// ISO-8601 UTC with milliseconds, the same format the Node API stored.
+  /// ISO-8601 UTC with milliseconds.
   static String _iso([DateTime? d]) =>
       DateTime.fromMillisecondsSinceEpoch((d ?? DateTime.now()).millisecondsSinceEpoch, isUtc: true)
           .toIso8601String();
@@ -659,7 +666,7 @@ class ApiClient {
   static final _nameRe = RegExp(r"^[\p{L} .'-]+$", unicode: true);
   static final _dateRe = RegExp(r'^\d{4}-\d{2}-\d{2}$');
 
-  /// Same checks the Node API made with zod (backend/src/schemas.js).
+  /// Validates the new customer form.
   Map<String, dynamic> _validateOnboarding(Map<String, dynamic> b) {
     String str(String key, Map<String, dynamic> m) => '${m[key] ?? ''}'.trim();
     String name(String field, Map<String, dynamic> m, String key) {
@@ -901,7 +908,7 @@ class ApiClient {
       'amount': paisaToRupees(_int(t['amount'])),
       'fee': paisaToRupees(_int(t['fee'])),
       'total': paisaToRupees(_int(t['total'])),
-      'amountInWords': amountInWords(_int(t['amount'])),
+      'amountInWords': paisaInWords(_int(t['amount'])),
       'createdAt': t['createdAt'],
       'confirmedAt': t['confirmedAt'],
       'failureReason': t['failureReason'],
@@ -941,7 +948,7 @@ class ApiClient {
     final amount = rupeesToPaisa(rupees);
     if (amount < _Rules.minTransaction || amount > _Rules.maxTransaction) {
       throw ApiException('AMOUNT_OUT_OF_RANGE',
-          'Amount must be between ${formatNpr(_Rules.minTransaction)} and ${formatNpr(_Rules.maxTransaction)}',
+          'Amount must be between ${formatPaisa(_Rules.minTransaction)} and ${formatPaisa(_Rules.maxTransaction)}',
           status: 400);
     }
     final accountNo = '${b['accountNo'] ?? ''}';
@@ -1023,7 +1030,7 @@ class ApiClient {
       if (cash + input.amount > limit) {
         return (
           error: ApiException('FLOAT_LIMIT_EXCEEDED',
-              'This deposit would take your cash drawer above its ${formatNpr(limit)} limit. Request a float rebalance first.',
+              'This deposit would take your cash drawer above its ${formatPaisa(limit)} limit. Request a float rebalance first.',
               status: 409, details: {'cash': paisaToRupees(cash), 'limit': paisaToRupees(limit)}),
           id: null,
           txn: null,
@@ -1062,7 +1069,7 @@ class ApiClient {
     if (!outcome.replayed) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: ${formatNpr(_int(t['total']))} deposited to A/C ${_maskAccount(t['accountNo'] as String?)} '
+          'FinBridge: ${formatPaisa(_int(t['total']))} deposited to A/C ${_maskAccount(t['accountNo'] as String?)} '
           'via agent ${t['agentId']}. Ref ${t['reference']}.',
           {'transactionId': outcome.id, 'kind': 'deposit_receipt'});
     }
@@ -1105,8 +1112,8 @@ class ApiClient {
         return (
           error: ApiException(
               'INSUFFICIENT_FLOAT',
-              'Your cash drawer has ${formatNpr(cash)}. Paying ${formatNpr(input.amount)} would leave less than the '
-                  '${formatNpr(reserve)} minimum reserve.',
+              'Your cash drawer has ${formatPaisa(cash)}. Paying ${formatPaisa(input.amount)} would leave less than the '
+                  '${formatPaisa(reserve)} minimum reserve.',
               status: 409,
               details: {'cash': paisaToRupees(cash), 'minReserve': paisaToRupees(reserve)}),
           id: null,
@@ -1138,7 +1145,7 @@ class ApiClient {
     if (!outcome.replayed) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: your OTP to withdraw ${formatNpr(_int(t['amount']))} at agent ${t['agentId']} is $code. '
+          'FinBridge: your OTP to withdraw ${formatPaisa(_int(t['amount']))} at agent ${t['agentId']} is $code. '
           'Valid 5 minutes. Never share it with anyone except at the counter.',
           {'transactionId': outcome.id, 'kind': 'otp'});
     }
@@ -1256,8 +1263,8 @@ class ApiClient {
     if (!outcome.already) {
       await _sms(
           t['customerMobile'] as String?,
-          'FinBridge: ${formatNpr(_int(t['amount']))} withdrawn from A/C ${_maskAccount(t['accountNo'] as String?)} '
-          'via agent ${t['agentId']} (fee ${formatNpr(_int(t['fee']))}). Ref ${t['reference']}.',
+          'FinBridge: ${formatPaisa(_int(t['amount']))} withdrawn from A/C ${_maskAccount(t['accountNo'] as String?)} '
+          'via agent ${t['agentId']} (fee ${formatPaisa(_int(t['fee']))}). Ref ${t['reference']}.',
           {'transactionId': txnId, 'kind': 'withdrawal_receipt'});
     }
     return _receipt((id: txnId, data: t));
@@ -1335,7 +1342,7 @@ class ApiClient {
     }
     await _sms(
         t['customerMobile'] as String?,
-        'FinBridge receipt: ${t['type']} ${formatNpr(_int(t['amount']))}, fee ${formatNpr(_int(t['fee']))}, '
+        'FinBridge receipt: ${t['type']} ${formatPaisa(_int(t['amount']))}, fee ${formatPaisa(_int(t['fee']))}, '
         'A/C ${_maskAccount(t['accountNo'] as String?)}. Ref ${t['reference']}.',
         {'transactionId': txnId, 'kind': 'receipt_resend'});
     await _audit('RECEIPT_RESENT', {'transactionId': txnId});
@@ -1480,7 +1487,7 @@ class ApiClient {
       ...report,
       'message': difference == 0
           ? 'Cash balanced. Report sent to your supervisor.'
-          : 'Difference of ${formatNpr(difference.abs())} (${difference > 0 ? 'over' : 'short'}). '
+          : 'Difference of ${formatPaisa(difference.abs())} (${difference > 0 ? 'over' : 'short'}). '
               'Report sent to your supervisor for review.',
     };
   }
