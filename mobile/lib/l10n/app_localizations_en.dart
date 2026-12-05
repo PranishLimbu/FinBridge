@@ -837,6 +837,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noLockedAgents => 'No agents are locked out';
 
   @override
+  String eodReportsTitle(int count) {
+    return 'Today\'s end-of-day reports ($count)';
+  }
+
+  @override
+  String get noEodReports => 'No end-of-day reports submitted today';
+
+  @override
+  String get eodStatusBalanced => 'Balanced';
+
+  @override
+  String eodStatusOver(String amount) {
+    return '$amount over';
+  }
+
+  @override
+  String eodStatusShort(String amount) {
+    return '$amount short';
+  }
+
+  @override
+  String eodCountedOf(String counted, String expected) {
+    return 'Counted $counted of $expected expected';
+  }
+
+  @override
   String byAgentAt(String agent, String time) {
     return 'By $agent • $time';
   }

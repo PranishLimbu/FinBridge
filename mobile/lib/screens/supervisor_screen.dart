@@ -80,6 +80,7 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
     final d = _data;
     final kyc = (d?['pendingKyc'] as List?) ?? [];
     final floats = (d?['floatRequests'] as List?) ?? [];
+    final eods = (d?['eodReports'] as List?) ?? [];
     final agents = (d?['agents'] as List?) ?? [];
     final locked = agents.where((a) => a['status'] == 'locked').toList();
 
@@ -161,6 +162,13 @@ class _SupervisorScreenState extends State<SupervisorScreen> {
                     ),
                     const SizedBox(height: 12),
                     SectionCard(
+                      title: l10n.eodReportsTitle(eods.length),
+                      child: eods.isEmpty
+                          ? _Empty(l10n.noEodReports)
+                          : Column(children: [for (final r in eods) _EodRow(r as Map<String, dynamic>)]),
+                    ),
+                    const SizedBox(height: 12),
+                    SectionCard(
                       title: l10n.lockedAgents(locked.length),
                       child: locked.isEmpty
                           ? _Empty(l10n.noLockedAgents)
@@ -220,6 +228,39 @@ class _Item extends StatelessWidget {
         ),
         const SizedBox(width: 4),
         FilledButton(style: _rowButton, onPressed: onApprove, child: Text(l10n.approve)),
+      ]),
+    );
+  }
+}
+
+/// One agent's end-of-day cash count: whether it balanced, the amounts, and their notes.
+class _EodRow extends StatelessWidget {
+  const _EodRow(this.r);
+
+  final Map<String, dynamic> r;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final diff = (r['difference'] as num?) ?? 0;
+    final notes = r['notes'] as String?;
+    final (status, color) = diff == 0
+        ? (l10n.eodStatusBalanced, FbColors.success)
+        : (diff > 0 ? l10n.eodStatusOver(formatNpr(diff.abs())) : l10n.eodStatusShort(formatNpr(diff.abs())),
+            FbColors.danger);
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Row(children: [
+          Expanded(child: Text('${r['agentId']}', style: const TextStyle(fontWeight: FontWeight.w600))),
+          Text(status, style: TextStyle(color: color, fontWeight: FontWeight.w600)),
+        ]),
+        Text(
+            '${l10n.eodCountedOf(formatNpr((r['countedCash'] as num?) ?? 0), formatNpr((r['expectedCash'] as num?) ?? 0))}'
+            ' • ${formatNepalTime(r['submittedAt'] as String?)}',
+            style: const TextStyle(fontSize: 12, color: FbColors.textMuted)),
+        if (notes != null && notes.isNotEmpty)
+          Text('“$notes”', style: const TextStyle(fontSize: 12, fontStyle: FontStyle.italic)),
       ]),
     );
   }
