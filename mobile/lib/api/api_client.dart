@@ -1538,6 +1538,9 @@ class ApiClient {
           },
       ],
       'eodMismatches': await rows(_db.collection('eodReports').where('status', isEqualTo: 'mismatch')),
+      // Every report submitted today, balanced or not, newest first.
+      'eodReports': (await rows(_db.collection('eodReports').where('date', isEqualTo: _startOfNepalDay())))
+        ..sort((a, b) => '${b['submittedAt']}'.compareTo('${a['submittedAt']}')),
       'openDisputes': await rows(_db.collection('disputes').where('status', isEqualTo: 'open')),
       'floatRequests': [
         for (final r in await rows(_db.collection('floatRequests').where('status', isEqualTo: 'pending')))

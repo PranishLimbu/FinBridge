@@ -834,6 +834,32 @@ class AppLocalizationsNe extends AppLocalizations {
   String get noLockedAgents => 'कुनै एजेन्ट लक भएको छैन';
 
   @override
+  String eodReportsTitle(int count) {
+    return 'आजका दिनको अन्त्यका रिपोर्ट ($count)';
+  }
+
+  @override
+  String get noEodReports => 'आज कुनै दिनको अन्त्यको रिपोर्ट पेश भएको छैन';
+
+  @override
+  String get eodStatusBalanced => 'मिलेको';
+
+  @override
+  String eodStatusOver(String amount) {
+    return '$amount बढी';
+  }
+
+  @override
+  String eodStatusShort(String amount) {
+    return '$amount कम';
+  }
+
+  @override
+  String eodCountedOf(String counted, String expected) {
+    return 'अपेक्षित $expected मध्ये $counted गनियो';
+  }
+
+  @override
   String byAgentAt(String agent, String time) {
     return '$agent द्वारा • $time';
   }
