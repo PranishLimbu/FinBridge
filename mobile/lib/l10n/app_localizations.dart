@@ -1526,6 +1526,42 @@ abstract class AppLocalizations {
   /// **'No agents are locked out'**
   String get noLockedAgents;
 
+  /// No description provided for @eodReportsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Today\'s end-of-day reports ({count})'**
+  String eodReportsTitle(int count);
+
+  /// No description provided for @noEodReports.
+  ///
+  /// In en, this message translates to:
+  /// **'No end-of-day reports submitted today'**
+  String get noEodReports;
+
+  /// No description provided for @eodStatusBalanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Balanced'**
+  String get eodStatusBalanced;
+
+  /// No description provided for @eodStatusOver.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} over'**
+  String eodStatusOver(String amount);
+
+  /// No description provided for @eodStatusShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{amount} short'**
+  String eodStatusShort(String amount);
+
+  /// No description provided for @eodCountedOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Counted {counted} of {expected} expected'**
+  String eodCountedOf(String counted, String expected);
+
   /// No description provided for @byAgentAt.
   ///
   /// In en, this message translates to:
