@@ -125,3 +125,5 @@ Amounts are in rupees on screen and whole paisa in the database.
 - No connection to a real core banking system; balances live in Firestore.
 - BS and AD dates of birth are entered separately (no automatic calendar conversion yet).
 - The supervisor screen covers KYC, float requests and unlocking agents only; there is no separate supervisor portal.
+
+_Last updated: December 2026._
